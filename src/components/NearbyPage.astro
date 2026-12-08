@@ -1,5 +1,6 @@
 ---
 import { boardingByPlace, jetties, routes } from '../data/corridor';
+import { checkedOn } from '../data/nearby-evidence';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { locales, type Locale } from '../data/content';
 import { languageIndex, nearbyPath, places, type NearbyPlace } from '../data/nearby';
@@ -8,9 +9,9 @@ interface Props { locale: Locale; place?: NearbyPlace }
 const { locale, place } = Astro.props;
 const i = languageIndex(locale);
 const labels = [
-  { directory: 'Tempat menarik sekitar Jeti Kuah', intro: 'Terokai bandar Kuah, pantai, hutan bakau dan pulau di sekitar Langkawi.', list: 'Semua tarikan', about: 'Tentang tarikan ini', visit: 'Cara melawat', details: 'Maklumat asas', entry: 'Kawasan dan pintu masuk', transport: 'Cara ke sana', directions: 'Buka lokasi di Google Maps', ride: 'Dari Jeti Kuah, gunakan kereta sewa atau e-hailing jika destinasi tidak dalam jarak berjalan kaki. Tetapkan titik jemputan pulang sebelum beredar.', boat: 'Dari Jeti Kuah, sahkan dahulu jeti pelepasan lawatan. Sesetengah lawatan bermula di jeti lain di Langkawi.', reviews: 'Ulasan pengunjung', read: 'Baca ulasan di Google Maps', snapshot: 'ulasan di Google Maps, petikan Do Try Visit (November 2026)', source: 'Rujukan pelawat', hours: 'Waktu operasi', price: 'Tiket dan bayaran', operator: 'Pengendali', nearby: 'Singgah juga di Langkawi', faq: 'Soalan lazim', where: 'Di manakah lokasi tarikan ini?', plan: 'Apakah yang patut dibuat dahulu?', mapQ: 'Bagaimanakah saya mencari pintu masuk?' },
-  { directory: 'Things to do around Kuah Jetty', intro: 'Explore Kuah town, beaches, mangrove forests and islands around Langkawi.', list: 'All attractions', about: 'About this place', visit: 'How to visit', details: 'Visitor information', entry: 'Area and entrance', transport: 'Getting there', directions: 'Open location in Google Maps', ride: 'From Kuah Jetty, use a rental car or ride-hailing for stops beyond walking distance. Set your pickup point before leaving the drop-off area.', boat: 'From Kuah Jetty, confirm where your tour actually departs. Some trips leave from other jetties around Langkawi.', reviews: 'Visitor reviews', read: 'Read reviews on Google Maps', snapshot: 'Google Maps reviews, via Do Try Visit (November 2026 snapshot)', source: 'Visitor reference', hours: 'Opening hours', price: 'Admission and fees', operator: 'Operator', nearby: 'More stops in Langkawi', faq: 'Frequently asked questions', where: 'Where is this attraction?', plan: 'What should I do first?', mapQ: 'How do I find the entrance?' },
-  { directory: '瓜鎮碼頭周邊景點', intro: '從瓜鎮出發，走訪蘭卡威的市區、海灘、紅樹林與離岸島嶼。', list: '查看所有景點', about: '關於景點', visit: '遊覽建議', details: '基本資訊', entry: '地區與入口', transport: '交通方式', directions: '在 Google 地圖開啟地點', ride: '從瓜鎮碼頭出發，超出步行範圍的景點可租車或叫車。下車後先確認回程上車點。', boat: '從瓜鎮碼頭出發前，先確認行程的登船碼頭。部分船遊會從蘭卡威其他碼頭出發。', reviews: '遊客評價', read: '在 Google 地圖查看評價', snapshot: '則 Google 地圖評價，來源為 Do Try Visit（2026 年 11 月快照）', source: '旅遊資料來源', hours: '開放時間', price: '門票與費用', operator: '管理營運方', nearby: '蘭卡威順遊景點', faq: '常見問題', where: '景點在哪裡？', plan: '到場後可以先做什麼？', mapQ: '怎麼找入口？' },
+  { directory: 'Tempat menarik sekitar Jeti Kuah', intro: 'Terokai bandar Kuah, pantai, hutan bakau dan pulau di sekitar Langkawi.', list: 'Semua tarikan', about: 'Tentang tarikan ini', visit: 'Cara melawat', details: 'Maklumat asas', entry: 'Kawasan dan pintu masuk', transport: 'Cara ke sana', directions: 'Buka lokasi di Google Maps', ride: 'Dari Jeti Kuah, gunakan kereta sewa atau e-hailing jika destinasi tidak dalam jarak berjalan kaki. Tetapkan titik jemputan pulang sebelum beredar.', boat: 'Dari Jeti Kuah, sahkan dahulu jeti pelepasan lawatan. Sesetengah lawatan bermula di jeti lain di Langkawi.', reviews: 'Ulasan pengunjung', read: 'Baca ulasan di Google Maps', reviewSource: 'ulasan Google Maps · Sumber', checked: 'Sumber disemak', snapshot: 'Petikan', source: 'Rujukan pelawat', hours: 'Waktu operasi', price: 'Tiket dan bayaran', operator: 'Pengendali', nearby: 'Singgah juga di Langkawi', faq: 'Soalan lazim', where: 'Di manakah lokasi tarikan ini?', plan: 'Apakah yang patut dibuat dahulu?', mapQ: 'Bagaimanakah saya mencari pintu masuk?' },
+  { directory: 'Things to do around Kuah Jetty', intro: 'Explore Kuah town, beaches, mangrove forests and islands around Langkawi.', list: 'All attractions', about: 'About this place', visit: 'How to visit', details: 'Visitor information', entry: 'Area and entrance', transport: 'Getting there', directions: 'Open location in Google Maps', ride: 'From Kuah Jetty, use a rental car or ride-hailing for stops beyond walking distance. Set your pickup point before leaving the drop-off area.', boat: 'From Kuah Jetty, confirm where your tour actually departs. Some trips leave from other jetties around Langkawi.', reviews: 'Visitor reviews', read: 'Read reviews on Google Maps', reviewSource: 'Google Maps reviews · Source', checked: 'Source checked', snapshot: 'Snapshot', source: 'Visitor reference', hours: 'Opening hours', price: 'Admission and fees', operator: 'Operator', nearby: 'More stops in Langkawi', faq: 'Frequently asked questions', where: 'Where is this attraction?', plan: 'What should I do first?', mapQ: 'How do I find the entrance?' },
+  { directory: '瓜鎮碼頭周邊景點', intro: '從瓜鎮出發，走訪蘭卡威的市區、海灘、紅樹林與離岸島嶼。', list: '查看所有景點', about: '關於景點', visit: '遊覽建議', details: '基本資訊', entry: '地區與入口', transport: '交通方式', directions: '在 Google 地圖開啟地點', ride: '從瓜鎮碼頭出發，超出步行範圍的景點可租車或叫車。下車後先確認回程上車點。', boat: '從瓜鎮碼頭出發前，先確認行程的登船碼頭。部分船遊會從蘭卡威其他碼頭出發。', reviews: '遊客評價', read: '在 Google 地圖查看評價', reviewSource: '則 Google 地圖評價 · 資料來源', checked: '來源查閱日期', snapshot: '快照月份', source: '旅遊資料來源', hours: '開放時間', price: '門票與費用', operator: '管理營運方', nearby: '蘭卡威順遊景點', faq: '常見問題', where: '景點在哪裡？', plan: '到場後可以先做什麼？', mapQ: '怎麼找入口？' },
 ][i];
 
 const name = place?.name[i] ?? labels.directory;
@@ -24,6 +25,11 @@ const transport = walk ? [
   'Leave the ferry terminal at Jetty Point and follow the pedestrian route towards Eagle Square. For Al-Hana Mosque, continue towards Kuah town using marked crossings.',
   '從 Jetty Point 渡輪碼頭出站，沿行人路往巨鷹廣場。到阿哈娜清真寺則繼續往瓜鎮市區，沿途使用行人穿越道。',
 ][i] : boat ? labels.boat : labels.ride;
+const ratingSubjects: Record<string, string> = {
+  skycab: ['Kereta kabel SkyCab', 'SkyCab cable car', 'SkyCab 纜車'][i],
+  'pulau-singa-besar': 'Pulau Laba',
+};
+const ratingSubject = place && ratingSubjects[place.slug];
 const photoCaption = place?.slug === 'pulau-singa-besar'
   ? ['Burung di perairan Pulau Singa Besar', 'Birds over the waters off Singa Besar Island', '大獅島近岸水域的鳥群'][i]
   : name;
@@ -102,7 +108,12 @@ const faq = place ? [
       </section>
       <section id="reviews">
         <h2 class="text-2xl font-black">{labels.reviews}</h2>
-        {place.rating && <p class="mt-3"><a href={place.rating.url} class="underline">{place.rating.stars}/5 · {place.rating.count} {labels.snapshot}</a></p>}
+        {place.rating && <p class="mt-3">
+          {ratingSubject ? ratingSubject + ' · ' : ''}{place.rating.stars.toFixed(1)}/5 · {place.rating.count} {labels.reviewSource}
+          <a href={place.rating.url} class="underline">{place.rating.source}</a>
+          {place.rating.month && <> · {labels.snapshot} <time datetime={place.rating.month}>{place.rating.month}</time></>}
+          {place.rating.source !== 'Do Try Visit' && <> · {labels.checked} <time datetime={checkedOn}>{checkedOn}</time></>}
+        </p>}
         <a href={place.ratingMap ?? place.map} class="mt-3 inline-block font-bold underline">{labels.read}</a>
       </section>
       <section>

@@ -1,3 +1,4 @@
+import { addedPhotoCredits, sourcedRatings } from './nearby-evidence';
 import { boatSources, jetties } from './corridor';
 import catalog from './nearby.tsv?raw';
 import { localeMeta, type Locale } from './content';
@@ -147,13 +148,14 @@ export const places = catalog.trim().split(/\r?\n/).map((row) => {
     ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(en + ', Langkawi, Kedah') + '&query_place_id=' + ratingPlaceId
     : undefined;
   return {
-    slug, name, intro, tip, note, area, ratingMap, source: sources[source], info, rating: ratings[slug],
-    photoCredit: photoCredits[slug] ?? (['maha-tower', 'kilim-geoforest-park', 'kubang-badak', 'skycab', 'oriental-village', 'dayang-bunting', 'dream-forest', 'pantai-cenang', 'mardi-agro-park', 'galeria-perdana'].includes(slug)
+    slug, name, intro, tip, note, area, ratingMap, source: sources[source], info, rating: sourcedRatings[slug] ?? (ratings[slug] ? { ...ratings[slug], source: "Do Try Visit", month: "2026-11" } : undefined),
+    photoCredit: addedPhotoCredits[slug] ?? photoCredits[slug] ?? (['maha-tower', 'kilim-geoforest-park', 'kubang-badak', 'skycab', 'oriental-village', 'dayang-bunting', 'dream-forest', 'pantai-cenang', 'mardi-agro-park', 'galeria-perdana'].includes(slug)
       ? { name: 'Experience Kedah', url: sources.k }
       : photo && !['dataran-lang', 'taman-lagenda', 'masjid-al-hana'].includes(slug)
         ? { name: 'Langkawi UNESCO Global Geopark', url: sources.g } : undefined),
     image: photo ? `/images/${photo}.webp` : undefined,
-    map: slug === 'tanjung-rhu-mangrove-jetty' ? jetties.rhu.map : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query + ', Langkawi, Kedah'),
+    map: sourcedRatings[slug]?.url ??
+      (slug === 'tanjung-rhu-mangrove-jetty' ? jetties.rhu.map : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query + ', Langkawi, Kedah')),
   };
 });
 
