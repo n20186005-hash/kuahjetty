@@ -15,7 +15,22 @@ const config = {
 };
 
 if (config.site) {
-  config.integrations.push(sitemap({filter: page => !/\/404(?:\.html|\/)?$/.test(page), serialize(item) { item.links=[{lang:'ms',url:SITE+'/'},{lang:'en',url:SITE+'/en/'},{lang:'zh-Hant',url:SITE+'/zh/'},{lang:'x-default',url:SITE+'/'}]; return item; }}));
+  config.integrations.push(sitemap({
+    filter: page => !/\/404(?:\.html|\/)?$/.test(page),
+    serialize(item) {
+      const path = new URL(item.url).pathname;
+      const nearby = path.match(/^\/(?:sekitar|(?:en|zh)\/nearby)\/(.*)$/);
+      const suffix = nearby?.[1] ?? '';
+      const malay = SITE + (nearby ? '/sekitar/' + suffix : '/');
+      item.links = [
+        { lang: 'ms', url: malay },
+        { lang: 'en', url: SITE + (nearby ? '/en/nearby/' + suffix : '/en/') },
+        { lang: 'zh-Hant', url: SITE + (nearby ? '/zh/nearby/' + suffix : '/zh/') },
+        { lang: 'x-default', url: malay },
+      ];
+      return item;
+    },
+  }));
 }
 
 export default defineConfig(config);

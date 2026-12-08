@@ -4,15 +4,36 @@ import { SITE, copy, localeMeta, locales, type Locale } from '../data/content';
 
 interface Props {
   locale: Locale;
+  page?: {
+    title: string;
+    description: string;
+    name: string;
+    alternates: Record<string, string>;
+    image?: string;
+    type: 'TouristAttraction' | 'CollectionPage';
+    faq: { q: string; a: string }[];
+  };
 }
 
-const { locale } = Astro.props;
+const { locale, page } = Astro.props;
 const t = copy[locale];
 const meta = localeMeta[locale];
-const canonicalUrl = SITE + meta.path;
-const ogImage = SITE + '/images/kuah-waterfront.webp';
+const pathFor = (code: Locale) => page?.alternates[code] ?? localeMeta[code].path;
+const canonicalUrl = SITE + pathFor(locale);
+const ogImage = page ? (page.image && SITE + page.image) : SITE + '/images/kuah-waterfront.webp';
+const description = page?.description;
+const title = page?.title;
 
-const attractionSchema = {
+const attractionSchema = page ? {
+  '@context': 'https://schema.org',
+  '@type': page.type,
+  name: page.name,
+  description,
+  url: canonicalUrl,
+  inLanguage: meta.htmlLang,
+  image: ogImage,
+  ...(page.type === 'TouristAttraction' ? { containedInPlace: { '@type': 'Place', name: 'Langkawi, Kedah, Malaysia' } } : {}),
+} : {
   '@context': 'https://schema.org',
   '@type': ['TouristAttraction', 'Place'],
   name: 'Jeti Kuah (Kuah Jetty)',
@@ -41,7 +62,7 @@ const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   inLanguage: meta.htmlLang,
-  mainEntity: t.faq.items.map((item) => ({
+  mainEntity: (page?.faq ?? t.faq.items).map((item) => ({
     '@type': 'Question',
     name: item.q,
     acceptedAnswer: {
@@ -57,14 +78,14 @@ const faqSchema = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="theme-color" content="#073b4c" />
-    <meta name="description" content={t.meta.description} />
-    <title>{t.meta.title}</title>
+    <meta name="description" content={description ?? t.meta.description} />
+    <title>{title ?? t.meta.title}</title>
 
     <link rel="canonical" href={canonicalUrl} />
     {locales.map((code) => (
-      <link rel="alternate" hreflang={localeMeta[code].htmlLang} href={SITE + localeMeta[code].path} />
+      <link rel="alternate" hreflang={localeMeta[code].htmlLang} href={SITE + pathFor(code)} />
     ))}
-    <link rel="alternate" hreflang="x-default" href={SITE + '/'} />
+    <link rel="alternate" hreflang="x-default" href={SITE + pathFor('ms')} />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={meta.ogLocale} />
@@ -73,14 +94,14 @@ const faqSchema = {
       .map((code) => (
         <meta property="og:locale:alternate" content={localeMeta[code].ogLocale} />
       ))}
-    <meta property="og:title" content={t.meta.ogTitle} />
-    <meta property="og:description" content={t.meta.ogDescription} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:title" content={title ?? t.meta.ogTitle} />
+    <meta property="og:description" content={description ?? t.meta.ogDescription} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
     <meta property="og:url" content={canonicalUrl} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={t.meta.twitterTitle} />
-    <meta name="twitter:description" content={t.meta.twitterDescription} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:title" content={title ?? t.meta.twitterTitle} />
+    <meta name="twitter:description" content={description ?? t.meta.twitterDescription} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
@@ -95,25 +116,25 @@ const faqSchema = {
       gtag('config', 'G-HXM22WWPKP');
     </script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(attractionSchema)}></script>
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)}></script>
+    {faqSchema.mainEntity.length > 0 && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)}></script>}
   </head>
   <body>
     <a class="skip-link" href="#kandungan">{t.header.skipLink}</a>
 
     <header class="site-header absolute inset-x-0 top-0 z-30">
       <div class="header-row shell flex items-center justify-between gap-3 py-5">
-        <a href="#atas" aria-label={t.header.logoAlt} class="header-logo inline-flex shrink-0 rounded-2xl bg-white/95 p-2 shadow-lg shadow-black/10 backdrop-blur">
+        <a href={page ? meta.path : "#atas"} aria-label={t.header.logoAlt} class="header-logo inline-flex shrink-0 rounded-2xl bg-white/95 p-2 shadow-lg shadow-black/10 backdrop-blur">
           <img src="/logo.svg" width="210" height="52" alt={t.header.logoAlt} />
         </a>
         <nav aria-label={t.header.navLabel} class="main-nav hidden items-center gap-1 rounded-full border border-white/20 bg-[#052f3c]/70 p-1 text-sm font-bold text-white backdrop-blur md:flex">
           {t.header.nav.map((item) => (
-            <a class="rounded-full px-4 py-2 hover:bg-white/10" href={item.href}>{item.label}</a>
+            <a class="rounded-full px-4 py-2 hover:bg-white/10" href={page ? meta.path + item.href : item.href}>{item.label}</a>
           ))}
         </nav>
         <nav aria-label={t.header.langLabel} class="flex items-center gap-0.5 rounded-full border border-white/20 bg-[#052f3c]/70 p-1 text-xs font-black text-white backdrop-blur sm:text-sm">
           {locales.map((code) => (
             <a
-              href={localeMeta[code].path}
+              href={pathFor(code)}
               aria-current={code === locale ? 'page' : undefined}
               class:list={[
                 'rounded-full px-3 py-2 transition',
@@ -139,10 +160,10 @@ const faqSchema = {
         </div>
         <div class="text-xs leading-6 text-white/50 md:text-right">
           <p>{t.footer.credits}</p>
-          <p class="mt-2">{t.footer.ratingNote}</p>
+          {!page && <p class="mt-2">{t.footer.ratingNote}</p>}
           <p class="mt-2">
             {locales.map((code) => (
-              <a class="mr-3 underline decoration-white/30 hover:text-white" href={localeMeta[code].path} hreflang={localeMeta[code].htmlLang}>{localeMeta[code].label}</a>
+              <a class="mr-3 underline decoration-white/30 hover:text-white" href={pathFor(code)} hreflang={localeMeta[code].htmlLang}>{localeMeta[code].label}</a>
             ))}
           </p>
         </div>

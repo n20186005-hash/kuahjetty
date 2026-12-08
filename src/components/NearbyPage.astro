@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { locales, type Locale } from '../data/content';
+import { languageIndex, nearbyPath, places, type NearbyPlace } from '../data/nearby';
+
+interface Props { locale: Locale; place?: NearbyPlace }
+const { locale, place } = Astro.props;
+const i = languageIndex(locale);
+const labels = [
+  { directory: 'Tempat menarik sekitar Jeti Kuah', intro: 'Terokai bandar Kuah, pantai, hutan bakau dan pulau di sekitar Langkawi.', list: 'Semua tarikan', about: 'Tentang tarikan ini', visit: 'Cara melawat', details: 'Maklumat asas', entry: 'Kawasan dan pintu masuk', transport: 'Cara ke sana', directions: 'Buka lokasi di Google Maps', ride: 'Dari Jeti Kuah, gunakan kereta sewa atau e-hailing jika destinasi tidak dalam jarak berjalan kaki. Tetapkan titik jemputan pulang sebelum beredar.', boat: 'Dari Jeti Kuah, sahkan dahulu jeti pelepasan lawatan. Sesetengah lawatan bermula di jeti lain di Langkawi.', reviews: 'Ulasan pengunjung', read: 'Baca ulasan di Google Maps', snapshot: 'ulasan di Google Maps, petikan Do Try Visit (November 2026)', source: 'Rujukan pelawat', hours: 'Waktu operasi', price: 'Tiket dan bayaran', operator: 'Pengendali', nearby: 'Singgah juga di Langkawi', faq: 'Soalan lazim', where: 'Di manakah lokasi tarikan ini?', plan: 'Apakah yang patut dibuat dahulu?', mapQ: 'Bagaimanakah saya mencari pintu masuk?' },
+  { directory: 'Things to do around Kuah Jetty', intro: 'Explore Kuah town, beaches, mangrove forests and islands around Langkawi.', list: 'All attractions', about: 'About this place', visit: 'How to visit', details: 'Visitor information', entry: 'Area and entrance', transport: 'Getting there', directions: 'Open location in Google Maps', ride: 'From Kuah Jetty, use a rental car or ride-hailing for stops beyond walking distance. Set your pickup point before leaving the drop-off area.', boat: 'From Kuah Jetty, confirm where your tour actually departs. Some trips leave from other jetties around Langkawi.', reviews: 'Visitor reviews', read: 'Read reviews on Google Maps', snapshot: 'Google Maps reviews, via Do Try Visit (November 2026 snapshot)', source: 'Visitor reference', hours: 'Opening hours', price: 'Admission and fees', operator: 'Operator', nearby: 'More stops in Langkawi', faq: 'Frequently asked questions', where: 'Where is this attraction?', plan: 'What should I do first?', mapQ: 'How do I find the entrance?' },
+  { directory: '瓜鎮碼頭周邊景點', intro: '從瓜鎮出發，走訪蘭卡威的市區、海灘、紅樹林與離岸島嶼。', list: '查看所有景點', about: '關於景點', visit: '遊覽建議', details: '基本資訊', entry: '地區與入口', transport: '交通方式', directions: '在 Google 地圖開啟地點', ride: '從瓜鎮碼頭出發，超出步行範圍的景點可租車或叫車。下車後先確認回程上車點。', boat: '從瓜鎮碼頭出發前，先確認行程的登船碼頭。部分船遊會從蘭卡威其他碼頭出發。', reviews: '遊客評價', read: '在 Google 地圖查看評價', snapshot: '則 Google 地圖評價，來源為 Do Try Visit（2026 年 11 月快照）', source: '旅遊資料來源', hours: '開放時間', price: '門票與費用', operator: '管理營運方', nearby: '蘭卡威順遊景點', faq: '常見問題', where: '景點在哪裡？', plan: '到場後可以先做什麼？', mapQ: '怎麼找入口？' },
+][i];
+
+const name = place?.name[i] ?? labels.directory;
+const description = place?.intro[i] ?? labels.intro;
+const info = place?.info;
+const area = info?.entry ?? place?.area;
+const boat = place?.area.startsWith('Pulau') || place?.slug === 'paradise-101';
+const walk = place?.area === 'Kuah' && ['dataran-lang', 'taman-lagenda', 'masjid-al-hana'].includes(place.slug);
+const transport = walk ? [
+  'Keluar dari terminal feri di Jetty Point. Ikut laluan pejalan kaki ke Dataran Lang. Untuk Masjid Al-Hana, teruskan ke arah bandar Kuah dan gunakan lintasan pejalan kaki.',
+  'Leave the ferry terminal at Jetty Point and follow the pedestrian route towards Eagle Square. For Al-Hana Mosque, continue towards Kuah town using marked crossings.',
+  '從 Jetty Point 渡輪碼頭出站，沿行人路往巨鷹廣場。到阿哈娜清真寺則繼續往瓜鎮市區，沿途使用行人穿越道。',
+][i] : boat ? labels.boat : labels.ride;
+const sourceLabel = ['Maklumat lawatan', 'Visitor information and sources', '參觀資訊與來源'][i];
+const related = place ? places.filter((item) => item !== place).sort((a, b) =>
+  Number(b.area === place.area) - Number(a.area === place.area) ||
+  Math.abs(places.indexOf(a) - places.indexOf(place)) - Math.abs(places.indexOf(b) - places.indexOf(place))).slice(0, 4) : [];
+const alternates = Object.fromEntries(locales.map((code) => [code, nearbyPath(code, place?.slug)]));
+const faq = place ? [
+  { q: labels.where, a: `${area}, Langkawi, Kedah.` },
+  { q: labels.plan, a: place.tip[i] },
+  { q: labels.mapQ, a: transport },
+] : [];
+---
+
+<BaseLayout locale={locale} page={{
+  title: name + ' | Kuah Jetty',
+  description, name, alternates, image: place?.image,
+  type: place ? 'TouristAttraction' : 'CollectionPage', faq,
+}}>
+  <section id="atas" class="port-grid bg-[#073b4c] pb-12 pt-32 text-white">
+    <div class="shell">
+      {place && <a href={nearbyPath(locale)} class="text-sm font-bold text-[#f1b16f] underline">{labels.list}</a>}
+      <h1 class="section-title">{name}</h1>
+      <p class="mt-5 max-w-2xl text-lg leading-8 text-white/85">{description}</p>
+      {place && (
+        <div class="mt-6 flex flex-wrap items-center gap-4">
+          <a class="rounded-full bg-white px-5 py-3 text-sm font-black text-[#073b4c]" href={place.map}>{labels.directions}</a>
+          <a class="text-sm font-bold underline" href="#reviews">{place.rating ? `${place.rating.stars}/5 · ${place.rating.count}` : labels.reviews}</a>
+          {info?.hours && <span class="text-sm">{info.hours[i]}</span>}
+        </div>
+      )}
+    </div>
+  </section>
+  {place ? (
+    <div class="shell space-y-10 py-12">
+      <section class:list={["grid items-start gap-8", place.image && "md:grid-cols-2"]}>
+        <div>
+          <h2 class="text-2xl font-black">{labels.about}</h2>
+          <p class="mt-3 leading-7">{place.note[i]}</p>
+          {info?.operator && <p class="mt-3"><strong>{info.operatorLabel?.[i] ?? labels.operator}</strong> · {info.operator}</p>}
+          <h2 class="mt-6 text-2xl font-black">{labels.visit}</h2>
+          <p class="mt-3 leading-7">{place.tip[i]}</p>
+        </div>
+        {place.image && <figure><img class="w-full rounded-2xl object-cover" src={place.image} alt={name} decoding="async" /><figcaption class="mt-2 text-sm text-[#59666b]">{name}{place.photoCredit && <> · <a href={place.photoCredit.url} class="underline">{place.photoCredit.name}</a></>}</figcaption></figure>}
+      </section>
+      <section class="rounded-2xl bg-white p-6">
+        <h2 class="text-2xl font-black">{labels.details}</h2>
+        <dl class="mt-4 divide-y divide-[#eef7f4]">
+          <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{labels.entry}</dt><dd class="sm:col-span-2">{area}, Langkawi, Kedah</dd></div>
+          {info?.hours && <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{labels.hours}</dt><dd class="sm:col-span-2">{info.hours[i]}</dd></div>}
+          {info?.fee && <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{labels.price}</dt><dd class="sm:col-span-2">{info.fee[i]}</dd></div>}
+        </dl>
+        <div class="mt-4 flex flex-wrap gap-4 text-sm font-bold">
+          <a class="underline" href={place.source}>{labels.source}</a>
+          {info && info.url !== place.source && <a class="underline" href={info.url}>{sourceLabel}</a>}
+        </div>
+      </section>
+      <section>
+        <h2 class="text-2xl font-black">{labels.transport}</h2>
+        <p class="mt-3 max-w-2xl leading-7">{transport}</p>
+        <a href={place.map} class="mt-3 inline-block font-bold underline">{labels.directions}</a>
+      </section>
+      <section id="reviews">
+        <h2 class="text-2xl font-black">{labels.reviews}</h2>
+        {place.rating && <p class="mt-3"><a href={place.rating.url} class="underline">{place.rating.stars}/5 · {place.rating.count} {labels.snapshot}</a></p>}
+        <a href={place.map} class="mt-3 inline-block font-bold underline">{labels.read}</a>
+      </section>
+      <section>
+        <h2 class="text-2xl font-black">{labels.faq}</h2>
+        {faq.map(({ q, a }) => <details class="mt-3 rounded-xl bg-white p-4"><summary class="cursor-pointer font-bold">{q}</summary><p class="mt-2">{a}</p></details>)}
+      </section>
+      <section>
+        <h2 class="text-2xl font-black">{labels.nearby}</h2>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+          {related.map((item) => <li><a class="font-bold underline" href={nearbyPath(locale, item.slug)}>{item.name[i]}</a></li>)}
+        </ul>
+      </section>
+    </div>
+  ) : (
+    <div class="shell py-12">
+      <ul aria-label={labels.list} class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {places.map((item) => (
+          <li class="overflow-hidden rounded-2xl bg-white shadow-sm">
+            <a class="block h-full p-5 hover:bg-[#eef7f4]" href={nearbyPath(locale, item.slug)}>
+              {item.image && <img class="mb-4 aspect-[8/5] w-full rounded-xl object-cover" src={item.image} alt="" loading="lazy" />}
+              <h2 class="text-lg font-black">{item.name[i]}</h2>
+              <p class="mt-2 text-sm leading-6">{item.intro[i]}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</BaseLayout>

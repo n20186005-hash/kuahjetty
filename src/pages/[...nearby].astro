@@ -1,0 +1,16 @@
+---
+import NearbyPage from '../components/NearbyPage.astro';
+import { locales, type Locale } from '../data/content';
+import { nearbyPath, places, type NearbyPlace } from '../data/nearby';
+
+export function getStaticPaths() {
+  return locales.flatMap((locale) => [undefined, ...places].map((place) => ({
+    params: { nearby: nearbyPath(locale, place?.slug).slice(1, -1) },
+    props: { locale, place },
+  })));
+}
+
+interface Props { locale: Locale; place?: NearbyPlace }
+const { locale, place } = Astro.props;
+---
+<NearbyPage locale={locale} place={place} />
