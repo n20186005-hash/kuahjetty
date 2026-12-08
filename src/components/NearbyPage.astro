@@ -1,6 +1,7 @@
 ---
 import { boardingByPlace, jetties, routes } from '../data/corridor';
 import { itineraryNeighbours, management, visitDetails } from '../data/nearby-editorial';
+import { planningFor } from '../data/nearby-planning';
 import { checkedOn } from '../data/nearby-evidence';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { locales, type Locale } from '../data/content';
@@ -19,6 +20,15 @@ const name = place?.name[i] ?? labels.directory;
 const description = place?.intro[i] ?? labels.intro;
 const info = place?.info;
 const area = info?.entry ?? place?.area;
+const planning = place && planningFor(place.slug, i);
+const hours = info?.hours?.[i] ?? planning?.access;
+const fee = info?.fee?.[i] ?? planning?.admission;
+const planLabels = [
+  { explore: `Terokai ${name}`, highlight: 'Tarikan utama', type: 'Jenis tarikan', time: 'Masa lawatan disaran', minutes: 'minit', rules: 'Sebelum melawat', stay: 'Cadangan kawasan penginapan', durationQ: 'Berapa lama perlu diperuntukkan?', feeQ: 'Bagaimanakah saya merancang bayaran lawatan?', durationHint: 'Anggaran untuk lawatan di lokasi. Tambahkan masa perjalanan, barisan dan pertukaran bot jika berkaitan.' },
+  { explore: `Explore ${name}`, highlight: 'Highlights', type: 'Attraction type', time: 'Suggested visit time', minutes: 'minutes', rules: 'Before you go', stay: 'Where to stay', durationQ: 'How much time should I allow?', feeQ: 'What should I budget for this visit?', durationHint: 'This is time at the attraction. Add travel, queues and boat transfers where applicable.' },
+  { explore: `探索${name}`, highlight: '景區特色', type: '景點類型', time: '建議停留時間', minutes: '分鐘', rules: '遊覽須知', stay: '住宿建議', durationQ: '應該預留多少時間？', feeQ: '這一站要準備哪些費用？', durationHint: '此為在景點停留的時間，另留交通、排隊與轉乘船班的時間。' },
+][i];
+const visitTime = planning && `${planning.minutes} ${planLabels.minutes}`;
 const editorial = place && visitDetails(place.slug, locale);
 const manager = place && management[place.slug];
 const managementName = manager?.name ?? info?.operator;
@@ -71,6 +81,8 @@ const faq = place ? [
   { q: labels.mapQ, a: boarding?.text[i] ?? transport },
   ...(editorial ? [{ q: editorial.question, a: editorial.answer }] : []),
   ...(nearbyStop ? [{ q: guideLabels.next, a: nearbyStop.name[i] }] : []),
+  ...(visitTime ? [{ q: planLabels.durationQ, a: `${visitTime}. ${planLabels.durationHint}` }] : []),
+  ...(fee ? [{ q: planLabels.feeQ, a: fee }] : []),
 ] : [];
 ---
 
@@ -86,45 +98,65 @@ const faq = place ? [
       <p class="mt-5 max-w-2xl text-lg leading-8 text-white/85">{description}</p>
       {place && (
         <div class="mt-6 flex flex-wrap items-center gap-4">
-          <a class="rounded-full bg-white px-5 py-3 text-sm font-black text-[#073b4c]" href={place.map} aria-label={navigationLabel}>{labels.directions}</a>
+          <a class="rounded-full bg-white px-5 py-3 text-sm font-black text-[#073b4c]" href={place.map} aria-label={navigationLabel}>{navigationLabel}</a>
           <a class="text-sm font-bold underline" href="#reviews">{place.rating ? `${place.rating.stars}/5 · ${place.rating.count}` : labels.reviews}</a>
-          {info?.hours && <span class="text-sm">{info.hours[i]}</span>}
+          {hours && <a class="text-sm font-bold underline" href="#opening-hours">{info?.hours ? hours : labels.hours}</a>}
         </div>
       )}
     </div>
   </section>
   {place ? (
     <div class="shell space-y-10 py-12">
+      <section id="explore" class:list={["grid items-start gap-8", place.image && "md:grid-cols-2"]}>
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-2xl font-black">{planLabels.explore}</h2>
+            <p class="mt-2 leading-7">{place.note[i]}</p>
+          </div>
+          <div>
+            <h3 class="text-lg font-black">{labels.visit}</h3>
+            <p class="mt-2 leading-7">{place.tip[i]}</p>
+          </div>
+          {planning && <div>
+            <h3 class="text-lg font-black">{planLabels.highlight}</h3>
+            <p class="mt-2 leading-7">{planning.highlight}</p>
+          </div>}
+        </div>
+        {place.image && <figure><img class="w-full rounded-2xl object-cover" src={place.image} alt={photoCaption} decoding="async" /><figcaption class="mt-2 text-sm text-[#59666b]">{photoCaption}{place.photoCredit && <> · <a href={place.photoCredit.url} class="underline">{place.photoCredit.name}</a></>}</figcaption></figure>}
+      </section>
       <section id="about-location" class="rounded-2xl border border-[#073b4c]/10 bg-white p-6 md:p-8">
         <h2 class="text-2xl font-black">{aboutName}</h2>
         {managementName && managementUrl && <p class="mt-3 leading-7">
           <strong>{managementLabel}</strong> · <a class="font-semibold underline" href={managementUrl}>{managementName}</a>
         </p>}
-        <p class="mt-3 max-w-3xl leading-7">{editorial?.background ?? description}</p>
+        {!managementName && <p class="mt-3 max-w-3xl leading-7">{description}</p>}
       </section>
-      <section class:list={["grid items-start gap-8", place.image && "md:grid-cols-2"]}>
-        <div>
-          <h2 class="text-2xl font-black">{guideLabels.history}</h2>
-          <p class="mt-3 leading-7">{place.note[i]}</p>
-          <h2 class="mt-6 text-2xl font-black">{labels.visit}</h2>
-          <p class="mt-3 leading-7">{place.tip[i]}</p>
-        </div>
-        {place.image && <figure><img class="w-full rounded-2xl object-cover" src={place.image} alt={photoCaption} decoding="async" /><figcaption class="mt-2 text-sm text-[#59666b]">{photoCaption}{place.photoCredit && <> · <a href={place.photoCredit.url} class="underline">{place.photoCredit.name}</a></>}</figcaption></figure>}
-      </section>
-      <section class="rounded-2xl bg-white p-6">
+      <section id="visitor-info" class="rounded-2xl bg-white p-6">
         <h2 class="text-2xl font-black">{labels.details}</h2>
         <dl class="mt-4 divide-y divide-[#eef7f4]">
           <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{labels.entry}</dt><dd class="sm:col-span-2">{area}, Langkawi, Kedah</dd></div>
           {place.rating && <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{guideLabels.rating}</dt><dd class="sm:col-span-2"><a class="underline" href="#reviews">{place.rating.stars.toFixed(1)}/5 · {place.rating.count}</a></dd></div>}
-          {info?.hours && <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{labels.hours}</dt><dd class="sm:col-span-2">{info.hours[i]}</dd></div>}
-          {info?.fee && <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{labels.price}</dt><dd class="sm:col-span-2">{info.fee[i]}</dd></div>}
+          {planning && <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{planLabels.type}</dt><dd class="sm:col-span-2">{planning.type}</dd></div>}
+          {visitTime && <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{planLabels.time}</dt><dd class="sm:col-span-2">{visitTime}</dd></div>}
         </dl>
         <div class="mt-4 flex flex-wrap gap-4 text-sm font-bold">
           <a class="underline" href={place.source}>{labels.source}</a>
           {info && info.url !== place.source && <a class="underline" href={info.url}>{sourceLabel}</a>}
         </div>
       </section>
-      <section>
+      <div class="grid gap-6 sm:grid-cols-2">
+        {hours && <section id="opening-hours" class="rounded-2xl bg-white p-6">
+          <h2 class="text-xl font-black">{labels.hours}</h2>
+          <p class="mt-3 leading-7">{hours}</p>
+          {info?.hours && <a class="mt-3 inline-block text-sm font-bold underline" href={info.url}>{sourceLabel}</a>}
+        </section>}
+        {fee && <section id="admission" class="rounded-2xl bg-white p-6">
+          <h2 class="text-xl font-black">{labels.price}</h2>
+          <p class="mt-3 leading-7">{fee}</p>
+          {info?.fee && <a class="mt-3 inline-block text-sm font-bold underline" href={info.url}>{sourceLabel}</a>}
+        </section>}
+      </div>
+      <section id="getting-there">
         <h2 class="text-2xl font-black">{labels.transport}</h2>
         <p class="mt-3 max-w-2xl leading-7">{transport}</p>
         <a href={place.map} class="mt-3 inline-block font-bold underline">{labels.directions}</a>
@@ -137,6 +169,10 @@ const faq = place ? [
           <a class="mt-3 inline-block text-sm underline" href={boarding.source}>{sourceLabel}</a>
         </div>}
       </section>
+      {editorial && <section id="background">
+        <h2 class="text-2xl font-black">{guideLabels.history}</h2>
+        <p class="mt-3 max-w-3xl leading-7">{editorial.background}</p>
+      </section>}
       {editorial && <section id="visit-route" class="rounded-2xl bg-[#eef7f4] p-6 md:p-8">
         <h2 class="text-2xl font-black">{guideLabels.steps}</h2>
         <ol class="mt-4 list-decimal space-y-3 pl-5 leading-7">
@@ -144,9 +180,17 @@ const faq = place ? [
         </ol>
         {nearbyStop && <p class="mt-4 leading-7">{guideLabels.more} · <a class="font-bold underline" href={nearbyPath(locale, nearbyStop.slug)}>{nearbyStop.name[i]}</a></p>}
       </section>}
+      {planning && <section id="visit-tips">
+        <h2 class="text-2xl font-black">{planLabels.rules}</h2>
+        <p class="mt-3 max-w-2xl leading-7">{planning.advice}</p>
+      </section>}
       {editorial && <section id="photo-spots">
         <h2 class="text-2xl font-black">{guideLabels.photo}</h2>
         <p class="mt-3 max-w-2xl leading-7">{editorial.photo}</p>
+      </section>}
+      {planning && <section id="where-to-stay">
+        <h2 class="text-2xl font-black">{planLabels.stay}</h2>
+        <p class="mt-3 max-w-2xl leading-7">{planning.stay}</p>
       </section>}
       <section id="reviews">
         <h2 class="text-2xl font-black">{labels.reviews}</h2>

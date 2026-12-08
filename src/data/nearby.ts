@@ -61,8 +61,9 @@ const visitorInfo: Record<string, { url: string; operator?: string; operatorLabe
     fee: ['Pilih pakej SkyCab dan semak sama ada akses SkyBridge disertakan.', 'Choose a SkyCab package and check if it includes SkyBridge admission.', '選購纜車套票時，確認是否包含天空之橋門票。'],
   },
   'kilim-geoforest-park': {
-    url: sources.k,
+    url: 'https://kilimgeoforestpark.com/about-us/',
     entry: 'Jeti Pelancongan Sungai Kilim, Mukim Air Hangat',
+    hours: ['Koperasi menyenaraikan waktu perkhidmatan setiap hari, 9.00 pagi–5.00 petang. Waktu bot mengikut baucar.', 'The cooperative lists daily service hours of 9 am–5 pm. Boat times are on the booking voucher.', '合作社公布的服務時段為每日 09:00–17:00。船班依預訂憑證。'],
     fee: ['Tambang bot mengikut pakej. Sahkan jumlah dan hentian sebelum menempah.', 'Boat fares depend on the package. Confirm the total and stops before booking.', '船費依套裝而異，預訂前確認總價與停靠點。'],
   },
   'dream-forest': {
@@ -93,6 +94,28 @@ const visitorInfo: Record<string, { url: string; operator?: string; operatorLabe
     url: 'https://kraftangan.gov.my/?id=4&view=category',
     entry: 'Jalan Teluk Yu, Mukim Bohor',
     hours: ['Setiap hari, 10.00 pagi–6.00 petang.', 'Daily, 10 am–6 pm.', '每日 10:00–18:00。'],
+  },
+  'underwater-world': {
+    url: 'https://www.underwaterworldlangkawi.com/visitor-information.php',
+    entry: 'Jalan Pantai Cenang, Mukim Kedawang',
+    hours: ['Setiap hari 10.00 pagi–6.00 petang. Cuti sekolah dan cuti umum 9.30 pagi–6.30 petang.', 'Daily 10 am–6 pm. School and public holidays 9:30 am–6:30 pm.', '每日 10:00–18:00；學校假期及公眾假期 09:30–18:30。'],
+    fee: ['Dewasa RM62; RM50 dengan MyKad. Kanak-kanak 3–12 tahun RM50; RM39 dengan MyKad.', 'Adults RM62 or RM50 with MyKad. Children aged 3–12 RM50 or RM39 with MyKad.', '成人 RM62，持 MyKad 為 RM50。3–12 歲兒童 RM50，持 MyKad 為 RM39。'],
+  },
+  'crocodile-adventureland': {
+    url: 'https://www.crocodileadventureland.com/',
+    entry: 'Jalan Teluk Datai, Kampung Kubang Badak',
+    hours: ['Setiap hari, 9.30 pagi–5.00 petang.', 'Daily, 9:30 am–5 pm.', '每日 09:30–17:00。'],
+  },
+  mahsuri: {
+    url: 'https://kotamahsuri.com/',
+    entry: 'Kota Mahsuri, Kampung Mawat, Mukim Ulu Melaka',
+    fee: ['Dewasa warganegara RM15; dewasa antarabangsa RM20. Lihat jadual pengendali untuk kadar kanak-kanak dan pakej.', 'Adults RM15 for Malaysian visitors or RM20 for international visitors. See the operator’s schedule for child and package prices.', '馬來西亞籍成人 RM15，國際成人 RM20。兒童與套票價格請看業者價目表。'],
+  },
+  'laman-padi': {
+    url: 'https://www.lada.gov.my/en/laman-padi/',
+    entry: 'Jalan Pantai Cenang, Mukim Kedawang',
+    hours: ['Setiap hari, 9.00 pagi–5.00 petang.', 'Daily, 9 am–5 pm.', '每日 09:00–17:00。'],
+    fee: ['Kemasukan percuma.', 'Free entry.', '免費入場。'],
   },
   'kubang-badak': { url: sources.k, entry: 'Jeti Kubang Badak, Kampung Kelubi' },
   'mardi-agro-park': { url: sources.g, operator: 'MARDI' },
