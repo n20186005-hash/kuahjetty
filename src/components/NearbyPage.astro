@@ -1,4 +1,5 @@
 ---
+import { boardingByPlace, jetties, routes } from '../data/corridor';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { locales, type Locale } from '../data/content';
 import { languageIndex, nearbyPath, places, type NearbyPlace } from '../data/nearby';
@@ -23,8 +24,16 @@ const transport = walk ? [
   'Leave the ferry terminal at Jetty Point and follow the pedestrian route towards Eagle Square. For Al-Hana Mosque, continue towards Kuah town using marked crossings.',
   '從 Jetty Point 渡輪碼頭出站，沿行人路往巨鷹廣場。到阿哈娜清真寺則繼續往瓜鎮市區，沿途使用行人穿越道。',
 ][i] : boat ? labels.boat : labels.ride;
+const photoCaption = place?.slug === 'pulau-singa-besar'
+  ? ['Burung di perairan Pulau Singa Besar', 'Birds over the waters off Singa Besar Island', '大獅島近岸水域的鳥群'][i]
+  : name;
 const sourceLabel = ['Maklumat lawatan', 'Visitor information and sources', '參觀資訊與來源'][i];
-const related = place ? places.filter((item) => item !== place).sort((a, b) =>
+const routeTitle = ['Laluan dari Kuah ke pesisir utara', 'Routes from Kuah to the north coast', '從瓜鎮到北岸的順遊路線'][i];
+const boardingTitle = ['Jeti dan daftar masuk', 'Departure jetties and check-in', '登船碼頭與報到'][i];
+const boarding = place && boardingByPlace[place.slug];
+const route = place && routes.find((item) => item.stops.includes(place.slug));
+const stops = (slugs: string[]) => slugs.flatMap((slug) => places.filter((item) => item.slug === slug));
+const related = route ? stops(route.stops).filter((item) => item !== place) : place ? places.filter((item) => item !== place).sort((a, b) =>
   Number(b.area === place.area) - Number(a.area === place.area) ||
   Math.abs(places.indexOf(a) - places.indexOf(place)) - Math.abs(places.indexOf(b) - places.indexOf(place))).slice(0, 4) : [];
 const alternates = Object.fromEntries(locales.map((code) => [code, nearbyPath(code, place?.slug)]));
@@ -64,7 +73,7 @@ const faq = place ? [
           <h2 class="mt-6 text-2xl font-black">{labels.visit}</h2>
           <p class="mt-3 leading-7">{place.tip[i]}</p>
         </div>
-        {place.image && <figure><img class="w-full rounded-2xl object-cover" src={place.image} alt={name} decoding="async" /><figcaption class="mt-2 text-sm text-[#59666b]">{name}{place.photoCredit && <> · <a href={place.photoCredit.url} class="underline">{place.photoCredit.name}</a></>}</figcaption></figure>}
+        {place.image && <figure><img class="w-full rounded-2xl object-cover" src={place.image} alt={photoCaption} decoding="async" /><figcaption class="mt-2 text-sm text-[#59666b]">{photoCaption}{place.photoCredit && <> · <a href={place.photoCredit.url} class="underline">{place.photoCredit.name}</a></>}</figcaption></figure>}
       </section>
       <section class="rounded-2xl bg-white p-6">
         <h2 class="text-2xl font-black">{labels.details}</h2>
@@ -82,18 +91,27 @@ const faq = place ? [
         <h2 class="text-2xl font-black">{labels.transport}</h2>
         <p class="mt-3 max-w-2xl leading-7">{transport}</p>
         <a href={place.map} class="mt-3 inline-block font-bold underline">{labels.directions}</a>
+        {boarding && <div class="mt-5 rounded-2xl bg-white p-5">
+          <h3 class="font-black">{boardingTitle}</h3>
+          <p class="mt-2 leading-7">{boarding.text[i]}</p>
+          <ul class="mt-3 flex flex-wrap gap-4">
+            {boarding.keys.map((key) => <li><a class="font-bold underline" href={jetties[key].map}>{jetties[key].name}</a></li>)}
+          </ul>
+          <a class="mt-3 inline-block text-sm underline" href={boarding.source}>{sourceLabel}</a>
+        </div>}
       </section>
       <section id="reviews">
         <h2 class="text-2xl font-black">{labels.reviews}</h2>
         {place.rating && <p class="mt-3"><a href={place.rating.url} class="underline">{place.rating.stars}/5 · {place.rating.count} {labels.snapshot}</a></p>}
-        <a href={place.map} class="mt-3 inline-block font-bold underline">{labels.read}</a>
+        <a href={place.ratingMap ?? place.map} class="mt-3 inline-block font-bold underline">{labels.read}</a>
       </section>
       <section>
         <h2 class="text-2xl font-black">{labels.faq}</h2>
         {faq.map(({ q, a }) => <details class="mt-3 rounded-xl bg-white p-4"><summary class="cursor-pointer font-bold">{q}</summary><p class="mt-2">{a}</p></details>)}
       </section>
       <section>
-        <h2 class="text-2xl font-black">{labels.nearby}</h2>
+        <h2 class="text-2xl font-black">{route?.title[i] ?? labels.nearby}</h2>
+        {route && <p class="mt-3 max-w-2xl leading-7">{route.plan[i]}</p>}
         <ul class="mt-4 grid gap-3 sm:grid-cols-2">
           {related.map((item) => <li><a class="font-bold underline" href={nearbyPath(locale, item.slug)}>{item.name[i]}</a></li>)}
         </ul>
@@ -101,6 +119,18 @@ const faq = place ? [
     </div>
   ) : (
     <div class="shell py-12">
+      <section class="mb-12">
+        <h2 class="mb-5 text-2xl font-black">{routeTitle}</h2>
+        <div class="grid gap-4 lg:grid-cols-3">
+          {routes.map((route) => <article class="rounded-2xl bg-[#eef7f4] p-5">
+            <h3 class="font-black">{route.title[i]}</h3>
+            <p class="mt-2 text-sm leading-6">{route.plan[i]}</p>
+            <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm">
+              {stops(route.stops).map((item) => <li><a class="font-bold underline" href={nearbyPath(locale, item.slug)}>{item.name[i]}</a></li>)}
+            </ol>
+          </article>)}
+        </div>
+      </section>
       <ul aria-label={labels.list} class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {places.map((item) => (
           <li class="overflow-hidden rounded-2xl bg-white shadow-sm">
