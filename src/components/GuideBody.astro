@@ -1,4 +1,5 @@
 ---
+import { routes } from "../data/corridor";
 import { languageIndex, nearbyPath, places } from "../data/nearby";
 import FerryChecks from './FerryChecks.astro';
 import { copy, localeMeta, mapsPlaceUrl, mapsEmbedUrl, mapsLink, ferryOperatorUrl, type Locale } from '../data/content';
@@ -183,6 +184,11 @@ const foodPlaces = t.food.places.map((place) => ({ ...place, url: mapsPlaceUrl(p
       {['Lihat semua tarikan', 'See all nearby attractions', '查看全部周邊景點'][languageIndex(locale)]}
     </a>
   </div>
+  <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#073b4c]">
+    {routes.map((route, index) => (
+      <li><a class="font-bold underline" href={nearbyPath(locale) + `#itinerary-${index + 1}`}>{route.title[languageIndex(locale)]}</a></li>
+    ))}
+  </ul>
 </section>
 
 <section id="faq" class="bg-[#efe3d0] py-24 md:py-28">

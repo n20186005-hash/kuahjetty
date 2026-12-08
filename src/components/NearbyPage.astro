@@ -1,5 +1,6 @@
 ---
 import { boardingByPlace, jetties, routes } from '../data/corridor';
+import { itineraryNeighbours, management, visitDetails } from '../data/nearby-editorial';
 import { checkedOn } from '../data/nearby-evidence';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { locales, type Locale } from '../data/content';
@@ -18,6 +19,27 @@ const name = place?.name[i] ?? labels.directory;
 const description = place?.intro[i] ?? labels.intro;
 const info = place?.info;
 const area = info?.entry ?? place?.area;
+const editorial = place && visitDetails(place.slug, locale);
+const manager = place && management[place.slug];
+const managementName = manager?.name ?? info?.operator;
+const managementUrl = manager?.url ?? info?.url;
+const labelByRole = {
+  asset: ['Agensi aset', 'Asset authority', '資產主管單位'],
+  contact: ['Hubungan lawatan', 'Visitor enquiries', '參觀聯絡單位'],
+  geopark: ['Penyelarasan geotaman', 'Geopark coordination', '地質公園協調單位'],
+  cooperation: ['Rakan komuniti geotaman', 'Geopark community partner', '地質公園社區合作單位'],
+  boat: ['Salah satu pengendali bot', 'One boat tour operator', '船遊業者之一'],
+};
+const managementLabel = manager?.role ? labelByRole[manager.role][i] : manager ? labels.operator : info?.operatorLabel?.[i] ?? labels.operator;
+const aboutName = [`Tentang ${name}`, `About ${name}`, `關於${name}`][i];
+const guideLabels = [
+  { history: 'Perkara yang boleh diperhatikan', steps: 'Laluan lawatan', photo: 'Sudut foto', map: 'Peta dan alamat', next: 'Apakah tempat yang sesuai digabungkan?', rating: 'Penarafan Google Maps', more: 'Lawatan berdekatan' },
+  { history: 'What to notice on site', steps: 'Suggested route', photo: 'Photo spots', map: 'Map and address', next: 'Which stop pairs well with this visit?', rating: 'Google Maps rating', more: 'Nearby stop' },
+  { history: '現場觀察重點', steps: '建議遊覽路線', photo: '拍照機位', map: '地址及地圖', next: '適合和哪個景點一起安排？', rating: 'Google 地圖評分', more: '順遊景點' },
+][i];
+const navigationLabel = [`Buka peta ${name}`, `Open map for ${name}`, `開啟${name}的地圖`][i];
+const nearbyStop = place && places.find((item) => item.slug === itineraryNeighbours[place.slug]);
+
 const boat = place?.area.startsWith('Pulau') || place?.slug === 'paradise-101';
 const walk = place?.area === 'Kuah' && ['dataran-lang', 'taman-lagenda', 'masjid-al-hana'].includes(place.slug);
 const transport = walk ? [
@@ -46,7 +68,9 @@ const alternates = Object.fromEntries(locales.map((code) => [code, nearbyPath(co
 const faq = place ? [
   { q: labels.where, a: `${area}, Langkawi, Kedah.` },
   { q: labels.plan, a: place.tip[i] },
-  { q: labels.mapQ, a: transport },
+  { q: labels.mapQ, a: boarding?.text[i] ?? transport },
+  ...(editorial ? [{ q: editorial.question, a: editorial.answer }] : []),
+  ...(nearbyStop ? [{ q: guideLabels.next, a: nearbyStop.name[i] }] : []),
 ] : [];
 ---
 
@@ -62,7 +86,7 @@ const faq = place ? [
       <p class="mt-5 max-w-2xl text-lg leading-8 text-white/85">{description}</p>
       {place && (
         <div class="mt-6 flex flex-wrap items-center gap-4">
-          <a class="rounded-full bg-white px-5 py-3 text-sm font-black text-[#073b4c]" href={place.map}>{labels.directions}</a>
+          <a class="rounded-full bg-white px-5 py-3 text-sm font-black text-[#073b4c]" href={place.map} aria-label={navigationLabel}>{labels.directions}</a>
           <a class="text-sm font-bold underline" href="#reviews">{place.rating ? `${place.rating.stars}/5 · ${place.rating.count}` : labels.reviews}</a>
           {info?.hours && <span class="text-sm">{info.hours[i]}</span>}
         </div>
@@ -71,11 +95,17 @@ const faq = place ? [
   </section>
   {place ? (
     <div class="shell space-y-10 py-12">
+      <section id="about-location" class="rounded-2xl border border-[#073b4c]/10 bg-white p-6 md:p-8">
+        <h2 class="text-2xl font-black">{aboutName}</h2>
+        {managementName && managementUrl && <p class="mt-3 leading-7">
+          <strong>{managementLabel}</strong> · <a class="font-semibold underline" href={managementUrl}>{managementName}</a>
+        </p>}
+        <p class="mt-3 max-w-3xl leading-7">{editorial?.background ?? description}</p>
+      </section>
       <section class:list={["grid items-start gap-8", place.image && "md:grid-cols-2"]}>
         <div>
-          <h2 class="text-2xl font-black">{labels.about}</h2>
+          <h2 class="text-2xl font-black">{guideLabels.history}</h2>
           <p class="mt-3 leading-7">{place.note[i]}</p>
-          {info?.operator && <p class="mt-3"><strong>{info.operatorLabel?.[i] ?? labels.operator}</strong> · {info.operator}</p>}
           <h2 class="mt-6 text-2xl font-black">{labels.visit}</h2>
           <p class="mt-3 leading-7">{place.tip[i]}</p>
         </div>
@@ -85,6 +115,7 @@ const faq = place ? [
         <h2 class="text-2xl font-black">{labels.details}</h2>
         <dl class="mt-4 divide-y divide-[#eef7f4]">
           <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{labels.entry}</dt><dd class="sm:col-span-2">{area}, Langkawi, Kedah</dd></div>
+          {place.rating && <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{guideLabels.rating}</dt><dd class="sm:col-span-2"><a class="underline" href="#reviews">{place.rating.stars.toFixed(1)}/5 · {place.rating.count}</a></dd></div>}
           {info?.hours && <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{labels.hours}</dt><dd class="sm:col-span-2">{info.hours[i]}</dd></div>}
           {info?.fee && <div class="grid gap-1 py-3 sm:grid-cols-3"><dt class="font-bold">{labels.price}</dt><dd class="sm:col-span-2">{info.fee[i]}</dd></div>}
         </dl>
@@ -106,6 +137,17 @@ const faq = place ? [
           <a class="mt-3 inline-block text-sm underline" href={boarding.source}>{sourceLabel}</a>
         </div>}
       </section>
+      {editorial && <section id="visit-route" class="rounded-2xl bg-[#eef7f4] p-6 md:p-8">
+        <h2 class="text-2xl font-black">{guideLabels.steps}</h2>
+        <ol class="mt-4 list-decimal space-y-3 pl-5 leading-7">
+          {editorial.route.map((step) => <li>{step}</li>)}
+        </ol>
+        {nearbyStop && <p class="mt-4 leading-7">{guideLabels.more} · <a class="font-bold underline" href={nearbyPath(locale, nearbyStop.slug)}>{nearbyStop.name[i]}</a></p>}
+      </section>}
+      {editorial && <section id="photo-spots">
+        <h2 class="text-2xl font-black">{guideLabels.photo}</h2>
+        <p class="mt-3 max-w-2xl leading-7">{editorial.photo}</p>
+      </section>}
       <section id="reviews">
         <h2 class="text-2xl font-black">{labels.reviews}</h2>
         {place.rating && <p class="mt-3">
@@ -120,6 +162,11 @@ const faq = place ? [
         <h2 class="text-2xl font-black">{labels.faq}</h2>
         {faq.map(({ q, a }) => <details class="mt-3 rounded-xl bg-white p-4"><summary class="cursor-pointer font-bold">{q}</summary><p class="mt-2">{a}</p></details>)}
       </section>
+      <section id="local-map" class="rounded-2xl border border-[#073b4c]/10 bg-white p-6">
+        <h2 class="text-2xl font-black">{guideLabels.map}</h2>
+        <p class="mt-3 leading-7">{area}, Langkawi, Kedah</p>
+        <a href={place.map} aria-label={navigationLabel} class="mt-3 inline-block font-bold underline">{navigationLabel}</a>
+      </section>
       <section>
         <h2 class="text-2xl font-black">{route?.title[i] ?? labels.nearby}</h2>
         {route && <p class="mt-3 max-w-2xl leading-7">{route.plan[i]}</p>}
@@ -130,10 +177,10 @@ const faq = place ? [
     </div>
   ) : (
     <div class="shell py-12">
-      <section class="mb-12">
+      <section id="itineraries" class="mb-12">
         <h2 class="mb-5 text-2xl font-black">{routeTitle}</h2>
         <div class="grid gap-4 lg:grid-cols-3">
-          {routes.map((route) => <article class="rounded-2xl bg-[#eef7f4] p-5">
+          {routes.map((route, index) => <article id={`itinerary-${index + 1}`} class="rounded-2xl bg-[#eef7f4] p-5">
             <h3 class="font-black">{route.title[i]}</h3>
             <p class="mt-2 text-sm leading-6">{route.plan[i]}</p>
             <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm">

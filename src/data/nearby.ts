@@ -78,7 +78,23 @@ const visitorInfo: Record<string, { url: string; operator?: string; operatorLabe
     hours: ['9.00 pagi–5.00 petang setiap hari, menurut panduan pelancongan Kedah.', 'Daily 9 am–5 pm, according to Kedah’s tourism guide.', '吉打州旅遊指南列為每日 09:00–17:00。'],
     fee: ['Panduan Kedah menyenaraikan RM10 untuk dewasa dan RM4 untuk kanak-kanak.', 'Kedah’s guide lists RM10 for adults and RM4 for children.', '吉打州旅遊指南列成人 RM10、兒童 RM4。'],
   },
-  'kubang-badak': { url: sources.k, entry: 'Kampung Kelubi' },
+  'seven-wells': {
+    url: 'https://www.forestry.gov.my/my/pengumuman-berita/105-hutan-lipur-hutan-taman-negeri/hutan-lipur-negeri-kedah/219-ter-telaga-tujuh',
+    entry: 'Pintu masuk Telaga Tujuh, Hutan Simpan Machinchang',
+    hours: ['7.00 pagi–6.00 petang.', '7 am–6 pm.', '07:00–18:00。'],
+    fee: ['Kemasukan percuma.', 'Free entry.', '免費入場。'],
+  },
+  'wildlife-park': {
+    url: 'https://langkawiwildlifepark.com.my/contacts/',
+    entry: 'Jalan Ayer Hangat, Kampung Belanga Pecah',
+    hours: ['Kebiasaannya 8.30 pagi–5.30 petang menurut pengendali.', 'Usually 8:30 am–5:30 pm according to the operator.', '業者列出的通常開放時間為 08:30–17:30。'],
+  },
+  'kompleks-kraf': {
+    url: 'https://kraftangan.gov.my/?id=4&view=category',
+    entry: 'Jalan Teluk Yu, Mukim Bohor',
+    hours: ['Setiap hari, 10.00 pagi–6.00 petang.', 'Daily, 10 am–6 pm.', '每日 10:00–18:00。'],
+  },
+  'kubang-badak': { url: sources.k, entry: 'Jeti Kubang Badak, Kampung Kelubi' },
   'mardi-agro-park': { url: sources.g, operator: 'MARDI' },
 };
 
@@ -138,6 +154,8 @@ export const places = catalog.trim().split(/\r?\n/).map((row) => {
     'maha-tower': 'MAHA Tower, Persiaran Mahawangsa, Kuah',
     'kilim-geoforest-park': 'Jeti Pelancongan Sungai Kilim, Mukim Air Hangat',
     'gua-kelawar': 'Gua Kelawar Bat Cave, Kilim',
+    'seven-wells': 'Seven Wells Waterfall trailhead, Telaga Tujuh, Langkawi',
+    'temurun-waterfall': 'Air Terjun Temurun, Jalan Datai–Teluk Yu',
     'kuah-night-market': 'Pasar Malam Pekan Kuah, Lencongan Putra 3',
     skycab: 'Langkawi SkyCab, Oriental Village',
     'dayang-bunting': 'Tasik Dayang Bunting, Pulau Dayang Bunting',
