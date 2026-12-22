@@ -1,0 +1,42 @@
+---
+import { copy, type Locale } from '../data/content';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const notice = {
+  ms: {
+    site: 'Panduan Jeti Kuah ini tidak menyediakan akaun, borang tempahan atau pembayaran. Cloudflare menghantar halaman dan mungkin memproses data permintaan, seperti alamat IP, untuk penghantaran dan keselamatan laman.',
+    google: 'Kami menggunakan Google Analytics untuk memahami penggunaan panduan ini. Halaman utama juga memaparkan Google Maps terbenam. Google mungkin menerima alamat IP, alamat halaman dan maklumat pelayar anda, serta menggunakan kuki.',
+    viator: 'Panduan Eagle Square dalam bahasa Inggeris mengandungi pautan ahli gabungan Viator. Apabila anda membukanya, Viator boleh menggunakan parameter pautan dan kuki untuk menjejak rujukan. Kami mungkin menerima komisen jika anda membuat tempahan. Viator mengendalikan tempahan, pembayaran dan maklumat yang anda berikan semasa daftar keluar.',
+    googleLink: 'Cara Google menggunakan data',
+    viatorLink: 'Notis privasi dan kuki Viator',
+  },
+  en: {
+    site: 'This Kuah Jetty guide has no accounts, booking forms or checkout. Cloudflare serves the pages and may process request data such as IP addresses to deliver and protect the site.',
+    google: 'We use Google Analytics to understand how visitors use the guide. The home pages also embed Google Maps. Google may receive your IP address, page URL and browser information and use cookies.',
+    viator: 'The English Eagle Square guide includes a Viator affiliate link. When you open it, Viator may use the link parameters and cookies to attribute the referral. We may earn a commission if you book. Viator handles the booking, payment and information you provide at checkout.',
+    googleLink: 'How Google uses data',
+    viatorLink: 'Viator privacy and cookies statement',
+  },
+  zh: {
+    site: '本瓜鎮碼頭指南不設帳戶、預訂表單或付款功能。網站由 Cloudflare 提供服務，可能處理 IP 位址等請求資料，以傳送網頁並維護網站安全。',
+    google: '我們使用 Google Analytics 了解訪客如何使用本指南。各語言首頁也嵌入 Google 地圖。Google 可能接收您的 IP 位址、網頁網址及瀏覽器資訊，並使用 Cookie。',
+    viator: '英文版巨鷹廣場指南含有 Viator 聯盟連結。開啟連結後，Viator 可能使用連結參數和 Cookie 辨識推薦來源。如果您完成預訂，我們可能獲得佣金。預訂、付款及您在結帳時提供的資料均由 Viator 處理。',
+    googleLink: 'Google 如何使用資料',
+    viatorLink: 'Viator 隱私與 Cookie 聲明',
+  },
+}[locale];
+---
+
+<section id="privacy" aria-labelledby="privacy-heading" class="shell pb-16">
+  <h2 id="privacy-heading" class="text-2xl font-black text-[#073b4c]">{copy[locale].footer.privacy}</h2>
+  <div class="mt-3 max-w-3xl space-y-3 text-sm leading-6">
+    <p>{notice.site}</p>
+    <p>{notice.google}</p>
+    <p>{notice.viator}</p>
+    <ul class="flex flex-wrap gap-x-5 gap-y-2 font-bold">
+      <li><a class="underline" href="https://policies.google.com/technologies/partner-sites">{notice.googleLink}</a></li>
+      <li><a class="underline" href="https://www.viator.com/en-PH/support/privacyPolicy">{notice.viatorLink}</a></li>
+    </ul>
+  </div>
+</section>

@@ -2,6 +2,7 @@
 import { routes } from "../data/corridor";
 import { languageIndex, nearbyPath, places } from "../data/nearby";
 import FerryChecks from './FerryChecks.astro';
+import PrivacyNotice from './PrivacyNotice.astro';
 import { copy, localeMeta, mapsPlaceUrl, mapsEmbedUrl, mapsLink, ferryOperatorUrl, type Locale } from '../data/content';
 
 interface Props {
@@ -221,3 +222,5 @@ const foodPlaces = t.food.places.map((place) => ({ ...place, url: mapsPlaceUrl(p
     <a href={ferryOperatorUrl} target="_blank" rel="noopener noreferrer" class="inline-flex w-fit rounded-full bg-[#073b4c] px-5 py-3 text-sm font-black text-white hover:bg-[#0b6671]">{t.verify.cta}</a>
   </div>
 </section>
+
+<PrivacyNotice locale={locale} />

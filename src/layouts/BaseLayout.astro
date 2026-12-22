@@ -162,6 +162,7 @@ const faqSchema = {
           <p>{t.footer.credits}</p>
           {!page && <p class="mt-2">{t.footer.ratingNote}</p>}
           <p class="mt-2">
+            <a class="mr-3 underline decoration-white/30 hover:text-white" href={meta.path + '#privacy'}>{t.footer.privacy}</a>
             {locales.map((code) => (
               <a class="mr-3 underline decoration-white/30 hover:text-white" href={pathFor(code)} hreflang={localeMeta[code].htmlLang}>{localeMeta[code].label}</a>
             ))}

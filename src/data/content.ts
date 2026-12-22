@@ -227,6 +227,7 @@ const ms = {
   },
   footer: {
     logoAlt: 'Jeti Kuah',
+    privacy: 'Notis privasi',
     about:
       'Laman ini ialah panduan bebas dan bukan laman rasmi Jeti Kuah, mana-mana pengendali feri atau LADA.',
     credits:
@@ -452,6 +453,7 @@ const en: Copy = {
   },
   footer: {
     logoAlt: 'Kuah Jetty',
+    privacy: 'Privacy notice',
     about:
       'This site is an independent guide and is not the official site of Kuah Jetty, any ferry operator or LADA.',
     credits:
@@ -671,6 +673,7 @@ const zh: Copy = {
   },
   footer: {
     logoAlt: '瓜鎮碼頭',
+    privacy: '隱私權說明',
     about: '本網站為獨立指南，非瓜鎮碼頭、任何渡輪營運商或蘭卡威發展局（LADA）之官方網站。',
     credits:
       '在地照片來源：Marufish（CC BY-SA 2.0）、Zamwan（CC BY-SA 4.0）、Bernard Spragg NZ（CC0）、Hzh（CC BY-SA 4.0）、Olga Oslina（CC BY 2.0），經由 Wikimedia Commons。',
