@@ -1,0 +1,162 @@
+---
+import { copy, localeMeta, type Locale } from '../data/content';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const labels = {
+  ms: {
+    title: 'Tetapan analitik',
+    description: 'Jika anda benarkan, Google Analytics menggunakan kuki untuk membantu kami memahami cara panduan ini digunakan.',
+    allow: 'Benarkan analitik',
+    reject: 'Tolak analitik',
+    withdraw: 'Tarik balik kebenaran',
+    close: 'Tutup',
+  },
+  en: {
+    title: 'Analytics settings',
+    description: 'If you allow it, Google Analytics uses cookies to help us understand how visitors use this guide.',
+    allow: 'Allow analytics',
+    reject: 'Decline analytics',
+    withdraw: 'Withdraw permission',
+    close: 'Close',
+  },
+  zh: {
+    title: '分析設定',
+    description: '如果您允許，Google Analytics 會使用 Cookie，幫助我們了解訪客如何使用本指南。',
+    allow: '允許分析',
+    reject: '拒絕分析',
+    withdraw: '撤回同意',
+    close: '關閉',
+  },
+}[locale];
+---
+
+<button id="analytics-settings" type="button" hidden aria-controls="analytics-choice" aria-expanded="false" class="mt-2 cursor-pointer text-white/80 underline decoration-white/30 hover:text-white">{labels.title}</button>
+
+<section id="analytics-choice" hidden aria-labelledby="analytics-choice-heading" class="fixed inset-x-4 bottom-4 z-40 max-w-lg rounded-2xl border border-[#073b4c]/15 bg-white p-4 text-left text-[#042a36] shadow-xl sm:inset-x-auto sm:right-6 sm:bottom-6 sm:p-5">
+  <h2 id="analytics-choice-heading" class="text-base font-black">{labels.title}</h2>
+  <p class="mt-2 text-sm leading-6">{labels.description} <a href={localeMeta[locale].path + '#privacy'} class="font-bold underline">{copy[locale].footer.privacy}</a></p>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <button type="button" data-allow class="min-h-12 cursor-pointer rounded-full border border-[#073b4c] bg-[#073b4c] px-4 text-sm font-bold text-white">{labels.allow}</button>
+    <button type="button" data-decline class="min-h-12 cursor-pointer rounded-full border border-[#073b4c] px-4 text-sm font-bold">
+      <span data-reject-label>{labels.reject}</span>
+      <span data-withdraw-label hidden>{labels.withdraw}</span>
+    </button>
+    <button type="button" data-close hidden class="min-h-12 cursor-pointer px-3 text-sm font-bold underline">{labels.close}</button>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const measurementId = 'G-HXM22WWPKP';
+    const disableKey = 'ga-disable-' + measurementId;
+    const storageKey = 'kuahjetty.analytics-choice';
+    const settings = document.getElementById('analytics-settings');
+    const panel = document.getElementById('analytics-choice');
+    const allow = panel.querySelector('[data-allow]');
+    const decline = panel.querySelector('[data-decline]');
+    const close = panel.querySelector('[data-close]');
+    const rejectLabel = panel.querySelector('[data-reject-label]');
+    const withdrawLabel = panel.querySelector('[data-withdraw-label]');
+    let choice = null;
+    let rememberedInTab = false;
+    let tagLoad;
+    let analyticsConfigured = false;
+    window[disableKey] = true;
+
+    function readChoice() {
+      if (rememberedInTab) return choice;
+      try {
+        return localStorage.getItem(storageKey);
+      } catch {
+        return null;
+      }
+    }
+
+    function deleteAnalyticsCookies() {
+      for (const cookie of document.cookie.split(';')) {
+        const name = cookie.split('=', 1)[0].trim();
+        if (!/^_ga(?:_[a-z0-9]+)?$/i.test(name)) continue;
+
+        const expired = name + '=; Max-Age=0; Path=/';
+        document.cookie = expired;
+        document.cookie = expired + '; Domain=' + location.hostname;
+      }
+    }
+
+    function startAnalytics() {
+      tagLoad ??= new Promise((resolve) => {
+        window.dataLayer ??= [];
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+        script.addEventListener('load', () => resolve(true), { once: true });
+        script.addEventListener('error', () => resolve(false), { once: true });
+        document.head.append(script);
+      });
+
+      tagLoad.then((ready) => {
+        if (!ready || window[disableKey] || readChoice() !== 'allowed' || analyticsConfigured) return;
+        function gtag() { window.dataLayer.push(arguments); }
+        analyticsConfigured = true;
+        gtag('js', new Date());
+        gtag('config', measurementId);
+      });
+    }
+
+    function showPanel(visible) {
+      panel.hidden = !visible;
+      settings.setAttribute('aria-expanded', String(visible));
+    }
+
+    function applyChoice(next) {
+      choice = next === 'allowed' || next === 'declined' ? next : null;
+      const allowed = choice === 'allowed';
+      window[disableKey] = !allowed;
+      if (allowed) {
+        startAnalytics();
+      } else {
+        deleteAnalyticsCookies();
+      }
+      allow.hidden = allowed;
+      rejectLabel.hidden = allowed;
+      withdrawLabel.hidden = !allowed;
+      close.hidden = choice === null;
+      showPanel(choice === null);
+    }
+
+    function saveChoice(next) {
+      try {
+        localStorage.setItem(storageKey, next);
+        rememberedInTab = false;
+      } catch {
+        rememberedInTab = true;
+      }
+      applyChoice(next);
+      settings.focus({ preventScroll: true });
+    }
+
+    settings.addEventListener('click', () => {
+      showPanel(true);
+      (choice === 'allowed' ? decline : allow).focus();
+    });
+    allow.addEventListener('click', () => saveChoice('allowed'));
+    decline.addEventListener('click', () => saveChoice('declined'));
+    close.addEventListener('click', () => {
+      showPanel(false);
+      settings.focus({ preventScroll: true });
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.storageArea === localStorage && (event.key === storageKey || event.key === null)) {
+        rememberedInTab = false;
+        applyChoice(readChoice());
+      }
+    });
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) applyChoice(readChoice());
+    });
+
+    settings.hidden = false;
+    applyChoice(readChoice());
+  })();
+</script>

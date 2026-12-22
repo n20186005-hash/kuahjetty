@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import { SITE, copy, localeMeta, locales, type Locale } from '../data/content';
 
 interface Props {
@@ -108,13 +109,6 @@ const faqSchema = {
     <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-HXM22WWPKP"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){window.dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-HXM22WWPKP');
-    </script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(attractionSchema)}></script>
     {faqSchema.mainEntity.length > 0 && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)}></script>}
   </head>
@@ -167,6 +161,7 @@ const faqSchema = {
               <a class="mr-3 underline decoration-white/30 hover:text-white" href={pathFor(code)} hreflang={localeMeta[code].htmlLang}>{localeMeta[code].label}</a>
             ))}
           </p>
+          <AnalyticsConsent locale={locale} />
         </div>
       </div>
     </footer>
