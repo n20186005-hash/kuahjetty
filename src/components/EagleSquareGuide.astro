@@ -1,0 +1,101 @@
+---
+import type { Locale } from '../data/content';
+import { eagleSquare, eagleSquareTourUrl } from '../data/eagle-square';
+import { nearbyPath } from '../data/nearby';
+
+interface Props {
+  locale: Locale;
+  squareMap: string;
+  directions: string;
+  stay?: { heading: string; description: string };
+}
+
+const { locale, squareMap, directions, stay } = Astro.props;
+const guide = eagleSquare[locale];
+const { tour } = guide;
+---
+
+<section id="background">
+  <h2 class="text-2xl font-black">{guide.stopsTitle}</h2>
+  <ol class="mt-4 grid gap-4 md:grid-cols-2">
+    {guide.stops.map(([heading, description, slug], index) => (
+      <li id={index === 0 ? 'photo-spots' : undefined} class="rounded-2xl bg-white p-5">
+        <h3 class="text-lg font-black">
+          {index + 1}. {slug ? <a class="underline" href={nearbyPath(locale, slug)}>{heading}</a> : heading}
+        </h3>
+        <p class="mt-2 leading-7">{description}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+<section id="jetty-point-break">
+  <h2 class="text-2xl font-black">{guide.experience[0]}</h2>
+  <p class="mt-3 max-w-3xl leading-7">{guide.experience[1]}</p>
+</section>
+<section id="visit-route" class="rounded-2xl bg-[#eef7f4] p-6 md:p-8">
+  <h2 class="text-2xl font-black">{guide.routesTitle}</h2>
+  <div class="mt-4 grid gap-5 md:grid-cols-2">
+    {guide.routes.map(([heading, description]) => (
+      <div>
+        <h3 class="text-lg font-black">{heading}</h3>
+        <p class="mt-2 leading-7">{description}</p>
+      </div>
+    ))}
+  </div>
+</section>
+<section id="eagle-square-tour" aria-labelledby="eagle-square-tour-heading" class="rounded-2xl border border-[#073b4c]/10 bg-[#eef7f4] p-6 md:p-8">
+  <h2 id="eagle-square-tour-heading" class="text-2xl font-black">{tour.heading}</h2>
+  <p class="mt-3 max-w-3xl leading-7">{tour.description}</p>
+  <p class="mt-3 max-w-3xl leading-7">{tour.fees}</p>
+  <p id="eagle-square-tour-disclosure" class="mt-4 max-w-3xl text-sm leading-6">{tour.disclosure}</p>
+  <a
+    href={eagleSquareTourUrl}
+    rel="sponsored"
+    aria-describedby="eagle-square-tour-disclosure"
+    class="mt-3 inline-flex min-h-[64px] w-full items-center justify-center rounded-full bg-[#073b4c] px-5 py-3 text-center text-sm font-black text-white hover:bg-[#0b6671] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#073b4c] sm:w-auto"
+  >{tour.cta}</a>
+</section>
+<section id="opening-hours" class="rounded-2xl bg-white p-6">
+  <h2 class="text-2xl font-black">{guide.when[0]}</h2>
+  <p class="mt-3 max-w-3xl leading-7">{guide.when[1]}</p>
+  <a class="mt-3 inline-block text-sm font-bold underline" href="https://www.lada.gov.my/en/portfolio-items/en-dataran-lang/">{guide.links.lada}</a>
+</section>
+<section id="getting-there">
+  <h2 class="text-2xl font-black">{guide.transportTitle}</h2>
+  <div class="mt-4 grid gap-5 md:grid-cols-2">
+    {guide.transport.map(([heading, description]) => (
+      <div>
+        <h3 class="text-lg font-black">{heading}</h3>
+        <p class="mt-2 leading-7">{description}</p>
+      </div>
+    ))}
+  </div>
+  <ul class="mt-4 flex flex-wrap gap-4 text-sm font-bold">
+    <li><a class="underline" href={squareMap}>{directions}</a></li>
+    <li><a class="underline" href="https://jettypoint.com/mall-services/">{guide.links.jetty}</a></li>
+    <li><a class="underline" href="https://www.langkawiferryline.com/">{guide.links.ferry}</a></li>
+  </ul>
+</section>
+<section id="visit-tips" class="rounded-2xl bg-white p-6">
+  <h2 class="text-2xl font-black">{guide.practicalTitle}</h2>
+  <div class="mt-4 grid gap-5 md:grid-cols-3">
+    {guide.practical.map(([heading, description], index) => (
+      <div id={index === 0 ? 'admission' : undefined}>
+        <h3 class="text-lg font-black">{heading}</h3>
+        <p class="mt-2 leading-7">{description}</p>
+      </div>
+    ))}
+  </div>
+</section>
+{stay && <section id="where-to-stay">
+  <h2 class="text-2xl font-black">{stay.heading}</h2>
+  <p class="mt-3 max-w-3xl leading-7">{stay.description}</p>
+</section>}
+<section id="visit-duration">
+  <h2 class="text-2xl font-black">{guide.duration[0]}</h2>
+  <p class="mt-3 max-w-3xl leading-7">{guide.duration[1]}</p>
+</section>
+<section id="worth-visiting">
+  <h2 class="text-2xl font-black">{guide.fit[0]}</h2>
+  <p class="mt-3 max-w-3xl leading-7">{guide.fit[1]}</p>
+</section>
